@@ -1,0 +1,41 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="color-scheme" content="dark"><style>:root{color-scheme:dark}html,body{background:transparent}</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;700&display=swap"></head><body><style>html,body{margin:0;height:100%;background:transparent;font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;color:#e6edf3}
+.pn{box-sizing:border-box;height:100%;border:2px solid #23384a;border-radius:18px;background:rgba(13,21,29,.92);position:relative;overflow:hidden}
+.hud{display:flex;justify-content:space-between;align-items:center;padding:16px 24px;border-bottom:2px solid #1d2e3d;font-size:24px;color:#8b9bab;letter-spacing:2px}
+.st{color:#ffb020}.dot{display:inline-block;width:14px;height:14px;border-radius:50%;background:#ff5a4e;margin-right:10px;animation:bl 1s infinite}
+@keyframes bl{50%{opacity:.2}}
+#gr{position:absolute;left:46px;top:96px;width:940px;height:440px}
+.cl{position:absolute;width:100px;height:76px;border-radius:12px;background:#163a2a;border:2px solid #3ddc84;transition:all .3s;display:grid;place-items:center;font-size:30px;color:#0a0f14;font-weight:700}
+.cl.am{background:#3d2f0e;border-color:#ffb020}.cl.rd{background:#3d1512;border-color:#ff5a4e;box-shadow:0 0 18px #ff5a4e}
+.cl.ab{background:#1a2027;border-color:#4a5563;border-style:dashed;color:#8b9bab}
+.cl.mv{background:#0e2a44;border-color:#4aa8ff;box-shadow:0 0 18px #4aa8ff}
+svg{position:absolute;left:46px;top:96px;width:940px;height:440px;pointer-events:none}
+.ro{position:absolute;left:24px;right:24px;bottom:20px;display:flex;justify-content:space-between;align-items:flex-end}
+.k{font-size:24px;color:#8b9bab;letter-spacing:2px}.v{font-size:64px;font-weight:700;color:#3ddc84;transition:color .3s}
+.msg{font-size:28px;color:#e6edf3;text-align:right;max-width:560px;line-height:1.3}</style>
+<div class="pn"><div class="hud"><span><span class="dot"></span>LINE 03 · SIM · TOMORROW 9:00</span><span class="st" id="st">LIVE</span></div>
+<div id="gr"></div><svg id="ar" viewBox="0 0 940 440"></svg>
+<div class="ro"><div><div class="k">PROJECTED EFFICIENCY</div><div class="v" id="ef">52%</div></div><div class="msg" id="ms">All 40 tailors present.</div></div></div>
+<script>const $=i=>document.getElementById(i);const G=$('gr'),C=[];
+for(let r=0;r<4;r++)for(let k=0;k<10;k++){const d=document.createElement('div');d.className='cl';d.style.left=(k*94)+'px';d.style.top=(r*112)+'px';G.appendChild(d);C.push(d)}
+const AB=[6,13,27],RD=[7,14,28],AM=[8,15,5,29,12],MV=[[2,6],[19,13],[33,27]];
+function cls(i,c){C[i].className='cl'+(c?' '+c:'');C[i].textContent=c=='ab'?'✕':c=='mv'?'↻':''}
+function cen(i){return[(i%10)*94+50,Math.floor(i/10)*112+38]}
+function reset(){C.forEach((_,i)=>cls(i,''));$('ar').innerHTML='';$('ef').textContent='52%';$('ef').style.color='#3ddc84';$('st').textContent='LIVE';$('ms').textContent='All 40 tailors present.'}
+async function play(w){await w(1500);
+$('st').textContent='ATTENDANCE UPDATE';$('ms').textContent='3 tailors absent tomorrow.';AB.forEach(i=>cls(i,'ab'));await w(1000);
+RD.forEach(i=>cls(i,'rd'));AM.forEach(i=>cls(i,'am'));$('ef').textContent='38%';$('ef').style.color='#ff5a4e';$('ms').textContent='Bottlenecks form at 3 operations.';await w(2200);
+$('st').textContent='TESTING LAYOUTS';const cc=['','am','rd'];
+await anim(2600,p=>{$('ms').textContent='Layouts tested: '+Math.round(p*1000).toLocaleString();if(Math.random()<.5){const i=Math.floor(Math.random()*40);if(!AB.includes(i))cls(i,cc[Math.floor(Math.random()*3)])}});
+C.forEach((_,i)=>{if(!AB.includes(i))cls(i,'')});
+let s='';MV.forEach(([a,b])=>{const[x1,y1]=cen(a),[x2,y2]=cen(b);s+='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="#4aa8ff" stroke-width="5" stroke-dasharray="10 8"/>';});$('ar').innerHTML=s;
+MV.forEach(([a,b])=>{cls(a,'mv');cls(b,'mv')});[8,15].forEach(i=>cls(i,'am'));
+$('st').textContent='BEST LAYOUT FOUND';$('ms').textContent='Best plan: 3 moves, ready before the shift.';
+await anim(900,p=>{$('ef').textContent=Math.round(38+11*p)+'%'});$('ef').style.color='#3ddc84';await w(5000);}
+
+let gen=0;
+function W(g){return ms=>new Promise((res,rej)=>setTimeout(()=>gen===g?res():rej(0),ms));}
+async function loop(){const g=++gen,w=W(g);try{for(;;){reset();await play(w);await w(2500);}}catch(e){}}
+function anim(T,fn){const g=gen;return new Promise((res,rej)=>{const t0=performance.now();function f(n){if(g!==gen)return rej(0);const p=Math.min(1,(n-t0)/T);fn(p);p<1?requestAnimationFrame(f):res();}requestAnimationFrame(f);});}
+try{new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))loop();}).observe(document.documentElement);}catch(e){}
+loop();
+</script></body></html>

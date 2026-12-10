@@ -1,0 +1,34 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="color-scheme" content="dark"><style>:root{color-scheme:dark}html,body{background:transparent}</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;700&display=swap"></head><body><style>html,body{margin:0;height:100%;background:transparent;font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;color:#e6edf3}
+.pn{box-sizing:border-box;height:100%;border:2px solid #23384a;border-radius:18px;background:rgba(13,21,29,.92);position:relative;overflow:hidden}
+.hud{display:flex;justify-content:space-between;align-items:center;padding:16px 24px;border-bottom:2px solid #1d2e3d;font-size:24px;color:#8b9bab;letter-spacing:2px}
+.st{color:#ffb020}.dot{display:inline-block;width:14px;height:14px;border-radius:50%;background:#ff5a4e;margin-right:10px;animation:bl 1s infinite}
+@keyframes bl{50%{opacity:.2}}
+.wr{display:flex;gap:20px;padding:20px;height:calc(100% - 64px);box-sizing:border-box}
+.pk{width:300px;display:flex;flex-direction:column;gap:12px;border:2px solid #1d2e3d;border-radius:12px;padding:16px;font-size:24px;color:#8b9bab}
+.pk b{color:#e6edf3}.pk svg{width:100%;height:220px}
+.ops{flex:1;display:flex;flex-direction:column;gap:8px}
+.op{display:flex;justify-content:space-between;font-size:24px;padding:6px 12px;border-left:4px solid #4aa8ff;background:#0e1c2a;opacity:0;transform:translateX(20px);transition:all .3s}
+.op.in{opacity:1;transform:none}.op b{color:#ffb020}
+.lay{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-top:auto}
+.lay i{height:26px;border-radius:5px;background:#1a2733;transition:background .2s}.lay i.on{background:#3ddc84}
+.tot{font-size:26px;color:#3ddc84;min-height:34px}</style>
+<div class="pn"><div class="hud"><span><span class="dot"></span>NEW STYLE · TECH PACK READ</span><span class="st" id="st">READING</span></div>
+<div class="wr"><div class="pk"><b>TECH PACK</b>Men's shirt · SS27<svg viewBox="0 0 200 200"><path d="M70 20 L100 35 L130 20 L175 45 L160 85 L145 78 L145 185 L55 185 L55 78 L40 85 L25 45 Z" fill="none" stroke="#4aa8ff" stroke-width="3"/><path d="M100 35 L100 185" stroke="#4aa8ff" stroke-dasharray="5 5" stroke-width="2"/><path d="M85 25 L100 50 L115 25" fill="none" stroke="#ffb020" stroke-width="3"/></svg>Qty 12,000 · Ship 14 Dec</div>
+<div class="ops" id="ops"></div></div></div>
+<script>const $=i=>document.getElementById(i);
+const OP=[['Collar make','2.10'],['Collar attach','0.82'],['Cuff make','1.20'],['Sleeve attach','1.14'],['Side seam','0.96'],['Button & hole','0.85'],['Hem','0.55']];
+function reset(){$('ops').innerHTML='';$('st').textContent='READING'}
+async function play(w){await w(900);$('st').textContent='BREAKING INTO OPERATIONS';
+for(const o of OP){const d=document.createElement('div');d.className='op';d.innerHTML='<span>'+o[0]+'</span><b>'+o[1]+' min</b>';$('ops').appendChild(d);await w(40);d.classList.add('in');await w(420)}
+const t=document.createElement('div');t.className='tot';$('ops').appendChild(t);t.textContent='Total: 7.62 min per shirt';await w(800);
+$('st').textContent='PLANNING LINE';const L=document.createElement('div');L.className='lay';L.innerHTML='<i></i>'.repeat(40);$('ops').appendChild(L);
+const I=L.querySelectorAll('i');for(let k=0;k<38;k++){I[k].classList.add('on');await w(45)}
+t.textContent='Plan: 38 tailors · 22 operations · ready';$('st').textContent='LINE PLAN READY';await w(5000)}
+
+let gen=0;
+function W(g){return ms=>new Promise((res,rej)=>setTimeout(()=>gen===g?res():rej(0),ms));}
+async function loop(){const g=++gen,w=W(g);try{for(;;){reset();await play(w);await w(2500);}}catch(e){}}
+function anim(T,fn){const g=gen;return new Promise((res,rej)=>{const t0=performance.now();function f(n){if(g!==gen)return rej(0);const p=Math.min(1,(n-t0)/T);fn(p);p<1?requestAnimationFrame(f):res();}requestAnimationFrame(f);});}
+try{new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))loop();}).observe(document.documentElement);}catch(e){}
+loop();
+</script></body></html>

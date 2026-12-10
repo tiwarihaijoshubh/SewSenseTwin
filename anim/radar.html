@@ -1,0 +1,21 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="color-scheme" content="dark"><style>:root{color-scheme:dark}html,body{background:transparent}</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;700&display=swap"></head><body><style>html,body{margin:0;height:100%;background:transparent}canvas{width:680px;height:680px;display:block}</style><canvas id="c"></canvas>
+<script>const c=document.getElementById('c'),x=c.getContext('2d');c.width=1360;c.height=1360;x.scale(2,2);
+const B=[[0.55,0.8],[0.75,2.4],[0.35,3.9],[0.85,5.1],[0.6,4.4]];
+function reset(){}
+function draw(t){x.clearRect(0,0,680,680);const cx=340,cy=340,R=310;x.strokeStyle='rgba(61,220,132,.35)';x.lineWidth=2;
+for(let k=1;k<=4;k++){x.beginPath();x.arc(cx,cy,R*k/4,0,7);x.stroke()}
+x.beginPath();x.moveTo(cx-R,cy);x.lineTo(cx+R,cy);x.moveTo(cx,cy-R);x.lineTo(cx,cy+R);x.stroke();
+const a=(t/2600)*Math.PI*2%(Math.PI*2);
+for(let k=0;k<40;k++){const aa=a-k*0.02;x.strokeStyle='rgba(61,220,132,'+(0.5*(1-k/40))+')';x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+R*Math.cos(aa),cy+R*Math.sin(aa));x.stroke()}
+for(const[r,ang] of B){let d=(a-ang+Math.PI*4)%(Math.PI*2);const al=Math.max(0,1-d/3);const px=cx+R*r*Math.cos(ang),py=cy+R*r*Math.sin(ang);
+x.fillStyle=ang>3.8&&ang<4.0?'rgba(255,176,32,'+(0.25+al)+')':'rgba(61,220,132,'+(0.2+al)+')';x.beginPath();x.arc(px,py,7+al*5,0,7);x.fill()}
+x.fillStyle='#3ddc84';x.beginPath();x.arc(cx,cy,6,0,7);x.fill()}
+async function play(w){await anim(1e9,p=>draw(performance.now()))}
+
+let gen=0;
+function W(g){return ms=>new Promise((res,rej)=>setTimeout(()=>gen===g?res():rej(0),ms));}
+async function loop(){const g=++gen,w=W(g);try{for(;;){reset();await play(w);await w(2500);}}catch(e){}}
+function anim(T,fn){const g=gen;return new Promise((res,rej)=>{const t0=performance.now();function f(n){if(g!==gen)return rej(0);const p=Math.min(1,(n-t0)/T);fn(p);p<1?requestAnimationFrame(f):res();}requestAnimationFrame(f);});}
+try{new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))loop();}).observe(document.documentElement);}catch(e){}
+loop();
+</script></body></html>

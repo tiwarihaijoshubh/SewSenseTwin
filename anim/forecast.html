@@ -1,0 +1,31 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="color-scheme" content="dark"><style>:root{color-scheme:dark}html,body{background:transparent}</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;700&display=swap"></head><body><style>html,body{margin:0;height:100%;background:transparent;font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;color:#e6edf3}
+.pn{box-sizing:border-box;height:100%;border:2px solid #23384a;border-radius:18px;background:rgba(13,21,29,.92);position:relative;overflow:hidden}
+.hud{display:flex;justify-content:space-between;align-items:center;padding:16px 24px;border-bottom:2px solid #1d2e3d;font-size:24px;color:#8b9bab;letter-spacing:2px}
+.st{color:#ffb020}.dot{display:inline-block;width:14px;height:14px;border-radius:50%;background:#ff5a4e;margin-right:10px;animation:bl 1s infinite}
+@keyframes bl{50%{opacity:.2}}
+.ls{display:flex;flex-direction:column;gap:14px;padding:20px}
+.od{border:2px solid #1d2e3d;border-radius:12px;padding:14px 18px;font-size:24px;transition:all .4s}
+.od .t{display:flex;justify-content:space-between}.od .t span{color:#8b9bab}
+.br{height:14px;border-radius:7px;background:#1d2e3d;margin:10px 0 6px;overflow:hidden}.br i{display:block;height:100%;width:0;background:#3ddc84}
+.od.rd{border-color:#ff5a4e;box-shadow:0 0 22px rgba(255,90,78,.4)}.od.rd .br i{background:#ff5a4e}
+.od.gn{border-color:#3ddc84}
+.al{position:absolute;left:20px;right:20px;bottom:20px;border:2px solid #ffb020;border-radius:12px;background:#1e1708;padding:16px 20px;font-size:26px;line-height:1.35;opacity:0;transform:translateY(30px);transition:all .4s}
+.al.in{opacity:1;transform:none}.al b{color:#ffb020}</style>
+<div class="pn"><div class="hud"><span><span class="dot"></span>ORDER FORECAST · 14 DAYS</span><span class="st" id="st">SCANNING</span></div>
+<div class="ls" id="ls"></div><div class="al" id="al"></div></div>
+<script>const $=i=>document.getElementById(i);
+const O=[['#4518 · Nordwear','8,000 shirts','Due 02 Dec',.82],['#4521 · Kelso & Co','12,000 shirts','Due 05 Dec',.45],['#4530 · Urban Loom','6,500 tees','Due 11 Dec',.3]];
+function reset(){$('ls').innerHTML=O.map((o,k)=>'<div class="od" id="o'+k+'"><div class="t"><b>'+o[0]+'</b><span>'+o[2]+'</span></div><div class="br"><i id="b'+k+'"></i></div><div class="t"><span>'+o[1]+'</span><span id="e'+k+'">ETA --</span></div></div>').join('');$('al').className='al';$('st').textContent='SCANNING'}
+async function play(w){await w(700);await anim(1800,p=>O.forEach((o,k)=>$('b'+k).style.width=(o[3]*p*100)+'%'));
+$('e0').textContent='ETA 01 Dec ✓';$('e2').textContent='ETA 09 Dec ✓';await w(500);
+$('e1').textContent='ETA 07 Dec · 2 days late';$('o1').classList.add('rd');$('st').textContent='RISK FOUND';await w(1400);
+$('al').innerHTML='<b>⚠ #4521 will miss ship date by 2 days.</b><br>Fix: add Line 5 for 3 days.';$('al').classList.add('in');await w(2600);
+$('al').innerHTML='<b>✓ Plan applied.</b><br>#4521 now on time: ETA 04 Dec.';$('o1').classList.remove('rd');$('o1').classList.add('gn');$('e1').textContent='ETA 04 Dec ✓';$('st').textContent='ALL ON TIME';await w(4500)}
+
+let gen=0;
+function W(g){return ms=>new Promise((res,rej)=>setTimeout(()=>gen===g?res():rej(0),ms));}
+async function loop(){const g=++gen,w=W(g);try{for(;;){reset();await play(w);await w(2500);}}catch(e){}}
+function anim(T,fn){const g=gen;return new Promise((res,rej)=>{const t0=performance.now();function f(n){if(g!==gen)return rej(0);const p=Math.min(1,(n-t0)/T);fn(p);p<1?requestAnimationFrame(f):res();}requestAnimationFrame(f);});}
+try{new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))loop();}).observe(document.documentElement);}catch(e){}
+loop();
+</script></body></html>

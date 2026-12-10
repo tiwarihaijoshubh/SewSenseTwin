@@ -1,0 +1,30 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="color-scheme" content="dark"><style>:root{color-scheme:dark}html,body{background:transparent}</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;700&display=swap"></head><body><style>html,body{margin:0;height:100%;background:transparent;font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;color:#e6edf3}
+.pn{box-sizing:border-box;height:100%;border:2px solid #23384a;border-radius:18px;background:rgba(13,21,29,.92);position:relative;overflow:hidden}
+.hud{display:flex;justify-content:space-between;align-items:center;padding:16px 24px;border-bottom:2px solid #1d2e3d;font-size:24px;color:#8b9bab;letter-spacing:2px}
+.st{color:#ffb020}.dot{display:inline-block;width:14px;height:14px;border-radius:50%;background:#ff5a4e;margin-right:10px;animation:bl 1s infinite}
+@keyframes bl{50%{opacity:.2}}
+.wr{display:flex;flex-direction:column;align-items:center;gap:24px;padding:28px}
+.mic{width:130px;height:130px;border-radius:50%;background:#16232e;border:3px solid #4aa8ff;display:grid;place-items:center;font-size:56px;transition:all .3s}
+.mic.on{box-shadow:0 0 0 14px rgba(74,168,255,.15),0 0 0 28px rgba(74,168,255,.08)}.mic.ai{border-color:#ffb020}
+.wv{display:flex;gap:6px;align-items:center;height:90px}.wv i{width:10px;border-radius:5px;background:#4aa8ff;height:8px;transition:height .1s}
+.q,.a{width:100%;box-sizing:border-box;border-radius:14px;padding:16px 20px;font-size:28px;line-height:1.35;min-height:60px}
+.q{background:#0e1c2a;border-left:5px solid #4aa8ff}.a{background:#1e1708;border-left:5px solid #ffb020}
+.q span,.a span{display:block;font-size:24px;color:#8b9bab;margin-bottom:6px}</style>
+<div class="pn"><div class="hud"><span><span class="dot"></span>VOICE · HINDI</span><span class="st" id="st">LISTENING</span></div>
+<div class="wr"><div class="mic" id="mic">🎙</div><div class="wv" id="wv"></div>
+<div class="q"><span>SUPERVISOR</span><b id="q"></b></div><div class="a"><span>SEWSENSE</span><b id="a"></b></div></div></div>
+<script>const $=i=>document.getElementById(i);$('wv').innerHTML='<i></i>'.repeat(28);const I=[...$('wv').children];
+const Q='Line 3 aaj target hit karegi?',A='Nahi. Is speed pe 870 shirts banengi. Do tailors sleeves pe bhejo, toh 1,000 ho jayengi.';
+function wave(on,c){I.forEach(e=>{e.style.background=c;e.style.height=on?(10+Math.random()*80)+'px':'8px'})}
+async function type(el,s,ms,col,w){for(let k=1;k<=s.length;k++){el.textContent=s.slice(0,k);if(k%2==0)wave(1,col);await w(ms)}wave(0,col)}
+function reset(){$('q').textContent='';$('a').textContent='';$('mic').className='mic';$('st').textContent='LISTENING';wave(0,'#4aa8ff')}
+async function play(w){await w(800);$('mic').className='mic on';await type($('q'),Q,55,'#4aa8ff',w);$('mic').className='mic';
+$('st').textContent='THINKING';await w(1100);$('mic').className='mic on ai';$('st').textContent='SPEAKING';await type($('a'),A,38,'#ffb020',w);$('mic').className='mic';$('st').textContent='DONE';await w(5000)}
+
+let gen=0;
+function W(g){return ms=>new Promise((res,rej)=>setTimeout(()=>gen===g?res():rej(0),ms));}
+async function loop(){const g=++gen,w=W(g);try{for(;;){reset();await play(w);await w(2500);}}catch(e){}}
+function anim(T,fn){const g=gen;return new Promise((res,rej)=>{const t0=performance.now();function f(n){if(g!==gen)return rej(0);const p=Math.min(1,(n-t0)/T);fn(p);p<1?requestAnimationFrame(f):res();}requestAnimationFrame(f);});}
+try{new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))loop();}).observe(document.documentElement);}catch(e){}
+loop();
+</script></body></html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="color-scheme" content="dark"><style>:root{color-scheme:dark}html,body{background:transparent}</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;700&display=swap"></head><body><style>html,body{margin:0;height:100%;background:transparent;font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;color:#e6edf3}
+.pn{box-sizing:border-box;height:100%;border:2px solid #23384a;border-radius:18px;background:rgba(13,21,29,.92);position:relative;overflow:hidden}
+.hud{display:flex;justify-content:space-between;align-items:center;padding:16px 24px;border-bottom:2px solid #1d2e3d;font-size:24px;color:#8b9bab;letter-spacing:2px}
+.st{color:#ffb020}.dot{display:inline-block;width:14px;height:14px;border-radius:50%;background:#ff5a4e;margin-right:10px;animation:bl 1s infinite}
+@keyframes bl{50%{opacity:.2}}
+.wr{display:flex;gap:20px;padding:20px;height:calc(100% - 64px);box-sizing:border-box}
+.cam{flex:1.1;position:relative;border-radius:12px;overflow:hidden;background:#0d1720;border:2px solid #1d2e3d}
+canvas{width:100%;height:100%;display:block}
+.tg{position:absolute;left:14px;top:12px;font-size:24px;color:#ff5a4e}
+.rt{flex:1;display:flex;flex-direction:column;gap:14px}
+.row{font-size:24px}.row .t{display:flex;justify-content:space-between;color:#8b9bab}.row b{color:#e6edf3}
+.br{height:14px;border-radius:7px;background:#1d2e3d;margin-top:6px;overflow:hidden}.br i{display:block;height:100%;background:#3ddc84;transition:width .4s}
+.cnt{margin-top:auto;border-top:2px solid #1d2e3d;padding-top:14px;font-size:24px;color:#8b9bab}.cnt b{display:block;font-size:56px;color:#ffb020}</style>
+<div class="pn"><div class="hud"><span><span class="dot"></span>CAM 07 · OPERATION TIMING</span><span class="st">AUTO</span></div>
+<div class="wr"><div class="cam"><canvas id="cv"></canvas><div class="tg">● REC</div></div>
+<div class="rt" id="rt"></div></div></div>
+<script>const $=i=>document.getElementById(i);const cv=$('cv'),x=cv.getContext('2d');
+const OP=[['Collar attach',.82],['Sleeve attach',1.14],['Side seam',.96],['Button hole',.41]];
+$('rt').innerHTML=OP.map((o,k)=>'<div class="row"><div class="t"><span>'+o[0]+'</span><b id="v'+k+'">--</b></div><div class="br"><i id="b'+k+'" style="width:0"></i></div></div>').join('')+'<div class="cnt">CYCLES MEASURED<b id="cn">0</b></div>';
+function sz(){cv.width=cv.clientWidth*2;cv.height=cv.clientHeight*2}
+function draw(t){if(!cv.width)sz();const W=cv.width/2,H=cv.height/2;x.setTransform(2,0,0,2,0,0);x.clearRect(0,0,W,H);
+x.fillStyle='#24476b';x.fillRect(W*.1,H*.35,W*.8,H*.4);x.strokeStyle='#e6edf3';x.setLineDash([8,6]);x.lineWidth=2;x.beginPath();x.moveTo(W*.1,H*.55);x.lineTo(W*.9,H*.55);x.stroke();x.setLineDash([]);
+x.fillStyle='#8b9bab';x.fillRect(W*.47,H*.12,W*.06,H*.3);
+for(const side of[-1,1]){const ph=t/700+(side>0?1.5:0);const wx=W*.5+side*W*(.22+.06*Math.sin(ph)),wy=H*.72+12*Math.cos(ph);
+const pts=[[wx,wy]];for(let f=0;f<5;f++){const ang=-Math.PI/2+side*(f-2)*.28-side*.3;pts.push([wx+Math.cos(ang)*48*-side*-1*side,wy+Math.sin(ang)*48])}
+x.strokeStyle='#3ddc84';x.lineWidth=3;pts.slice(1).forEach(p=>{x.beginPath();x.moveTo(wx,wy);x.lineTo(p[0],p[1]);x.stroke()});
+pts.forEach((p,k)=>{x.fillStyle=k?'#3ddc84':'#ffb020';x.beginPath();x.arc(p[0],p[1],k?6:9,0,7);x.fill()})}
+x.strokeStyle='#ffb020';x.lineWidth=3;x.strokeRect(W*.18,H*.42,W*.64,H*.48)}
+function reset(){OP.forEach((o,k)=>{$('v'+k).textContent='--';$('b'+k).style.width='0'});$('cn').textContent='0'}
+async function play(w){let n=0,last=0;await anim(9000,p=>{const t=performance.now();draw(t);if(t-last>350){last=t;n+=Math.floor(3+Math.random()*4);$('cn').textContent=(1200+n).toLocaleString();
+const k=Math.floor(Math.random()*4),v=OP[k][1]*(0.95+Math.random()*.1);$('v'+k).textContent=v.toFixed(2)+' min';$('b'+k).style.width=(v/1.3*100)+'%'}});await w(2000)}
+
+let gen=0;
+function W(g){return ms=>new Promise((res,rej)=>setTimeout(()=>gen===g?res():rej(0),ms));}
+async function loop(){const g=++gen,w=W(g);try{for(;;){reset();await play(w);await w(2500);}}catch(e){}}
+function anim(T,fn){const g=gen;return new Promise((res,rej)=>{const t0=performance.now();function f(n){if(g!==gen)return rej(0);const p=Math.min(1,(n-t0)/T);fn(p);p<1?requestAnimationFrame(f):res();}requestAnimationFrame(f);});}
+try{new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))loop();}).observe(document.documentElement);}catch(e){}
+loop();
+</script></body></html>

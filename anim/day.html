@@ -1,0 +1,36 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="color-scheme" content="dark"><style>:root{color-scheme:dark}html,body{background:transparent}</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;700&display=swap"></head><body><style>html,body{margin:0;height:100%;background:transparent;font-family:-apple-system,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;color:#e6edf3}
+.c{box-sizing:border-box;height:100%;border:2px solid #23384a;border-radius:26px;background:rgba(13,21,29,.92);padding:36px 40px;display:flex;flex-direction:column;gap:26px;position:relative;overflow:hidden}
+.lb{font-size:24px;letter-spacing:3px;font-weight:700;color:#8b9bab}
+.top{display:flex;justify-content:space-between;align-items:flex-end}
+.clk{font:600 84px/1 'Space Grotesk',Arial,sans-serif;color:#ffb020}.n{font:600 104px/1 'Space Grotesk',Arial,sans-serif;text-align:right}.tg{font-size:26px;color:#8b9bab;text-align:right}
+.row{display:flex;justify-content:space-between;font-size:26px;margin-bottom:8px;color:#8b9bab}.row b{color:#e6edf3}
+.bar{height:26px;border-radius:13px;background:#1d2e3d;overflow:hidden}.bar i{display:block;height:100%;width:0;border-radius:13px}
+#g{background:rgba(139,155,171,.55)}#a{background:#ffb020}
+.log{display:flex;flex-direction:column;gap:12px;flex:1;justify-content:flex-start}
+.t{font-size:28px;background:rgba(255,90,78,.12);border-left:6px solid #ff5a4e;padding:12px 18px;border-radius:8px;opacity:0;transform:translateX(30px);transition:all .4s}
+.t.in{opacity:1;transform:none}
+.gap{position:absolute;right:40px;bottom:30px;font:700 64px/1 'Space Grotesk',Arial,sans-serif;color:#ff5a4e;opacity:0;transform:scale(1.6);transition:all .5s}
+.gap.in{opacity:1;transform:none}</style>
+<div class="c"><div class="top"><div><div class="lb">LINE 3 · OKHLA</div><div class="clk" id="clk">9:00 AM</div></div>
+<div><div class="lb" style="text-align:right">SHIRTS MADE</div><div class="n" id="n">0</div><div class="tg">of 1,000 target</div></div></div>
+<div><div class="row"><span>Should have made</span><b id="sv">0</b></div><div class="bar"><i id="g"></i></div></div>
+<div><div class="row"><span>Actually made</span><b id="av">0</b></div><div class="bar"><i id="a"></i></div></div>
+<div class="log" id="log"></div><div class="gap" id="gap">600 short</div></div>
+<script>const $=i=>document.getElementById(i);
+function rate(h){if(h>=5.25&&h<5.92)return 0;if(h>=2&&h<3.5)return 18;if(h>=1.5&&h<3.5)return 32;return 60}
+const N=900,cum=[0];for(let k=1;k<=N;k++){cum.push(cum[k-1]+rate((k-.5)*9/N))}const S=400/cum[N];
+const EV=[[1.5,'10:30 · Bad seam slips through'],[2,'11:00 · 2 tailors absent — jam'],[5.25,'2:15 PM · Machine dies, 40 min lost'],[9,'6:00 PM · Target missed']];
+function tm(h){let m=Math.floor((9+h)*60),H=Math.floor(m/60),M=m%60;const ap=H>=12?'PM':'AM';H=H>12?H-12:H;return H+':'+String(M).padStart(2,'0')+' '+ap}
+function render(h){const a=Math.round(cum[Math.round(h/9*N)]*S),s=Math.round(h/9*1000);$('clk').textContent=tm(h);$('n').textContent=a;$('av').textContent=a;$('sv').textContent=s;$('a').style.width=(a/10)+'%';$('g').style.width=(s/10)+'%'}
+function reset(){$('log').innerHTML='';$('gap').classList.remove('in');$('n').style.color='';render(0)}
+async function play(w){await w(800);let f=0;
+await anim(13000,p=>{const h=9*p;render(h);while(f<EV.length&&h>=EV[f][0]){const d=document.createElement('div');d.className='t';d.textContent=EV[f][1];$('log').appendChild(d);setTimeout(()=>d.classList.add('in'),30);f++}});
+$('n').style.color='#ff5a4e';$('gap').classList.add('in');await w(6000);}
+
+let gen=0;
+function W(g){return ms=>new Promise((res,rej)=>setTimeout(()=>gen===g?res():rej(0),ms));}
+async function loop(){const g=++gen,w=W(g);try{for(;;){reset();await play(w);await w(3000);}}catch(e){}}
+function anim(T,fn){const g=gen;return new Promise((res,rej)=>{const t0=performance.now();function f(n){if(g!==gen)return rej(0);const p=Math.min(1,(n-t0)/T);fn(p);p<1?requestAnimationFrame(f):res();}requestAnimationFrame(f);});}
+try{new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))loop();}).observe(document.documentElement);}catch(e){}
+loop();
+</script></body></html>
